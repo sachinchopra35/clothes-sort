@@ -24,7 +24,7 @@ Keep [privacy-policy.md](privacy-policy.md) and [support.md](support.md) in sync
 
 **Go-live now:** [GO-LIVE.md](GO-LIVE.md) — ordered checklist + `npm run release:prep`.
 
-**Next App Store version:** `1.2.0` (build `7`) — What’s New and review notes in [listing.md](listing.md) and [review-notes.md](review-notes.md).
+**Next App Store version:** `1.2.0` (build `8`) — What’s New and review notes in [listing.md](listing.md) and [review-notes.md](review-notes.md).
 
 Update *Last updated* in the privacy policy when you publish changes.
 

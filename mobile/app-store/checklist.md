@@ -44,7 +44,7 @@ npx cap open ios
 - [ ] Team = paid developer account (`3WCP3D9KXB`)
 - [ ] Bundle Identifier = `com.sachinchopra35.clothessort`
 - [x] `ITSAppUsesNonExemptEncryption` = NO in `ios/App/App/Info.plist`
-- [x] **Version** = `1.2.0`, **Build** = `7` in Xcode project (increment build on each re-upload)
+- [x] **Version** = `1.2.0`, **Build** = `8` in Xcode project (increment build on each re-upload)
 - [ ] Run on physical device; delete old sideload if bundle ID differed
 - [ ] **Product → Archive** → **Distribute App** → App Store Connect → Upload
 

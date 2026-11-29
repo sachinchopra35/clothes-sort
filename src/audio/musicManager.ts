@@ -1,4 +1,6 @@
 import type Phaser from "phaser";
+import { App } from "@capacitor/app";
+import { Capacitor } from "@capacitor/core";
 import { MUSIC_TRACKS } from "./musicCatalog";
 import { getSettings, setMusicTrackIndex } from "../state/settings";
 import { effectiveMusicPlaybackVolume } from "./volumeBalance";
@@ -161,37 +163,77 @@ function onTrackEnded(): void {
   }
 }
 
+let probeCtxTime = 0;
+let probeWallMs = 0;
+
+/**
+ * After returning from the background, iOS can report a context as "running" while its
+ * clock is frozen and nothing is audible. Compare its clock with wall time between taps.
+ */
+function contextLooksDead(ctx: AudioContext): boolean {
+  if (isAudioContextStuck(ctx)) return true;
+  const now = performance.now();
+  const wallElapsed = (now - probeWallMs) / 1000;
+  const ctxElapsed = ctx.currentTime - probeCtxTime;
+  const frozen =
+    ctx.state === "running" && probeWallMs > 0 && wallElapsed > 0.5 && ctxElapsed < 0.05;
+  probeWallMs = now;
+  probeCtxTime = ctx.currentTime;
+  return frozen && wantPlaying;
+}
+
+function rebuildContext(): void {
+  replaceAudioContext();
+  output();
+  probeWallMs = 0;
+}
+
 function onGesture(): void {
-  let ctx = getAudioContext();
+  const ctx = getAudioContext();
   if (!ctx) return;
-  if (isAudioContextStuck(ctx)) {
-    ctx = replaceAudioContext();
-    if (!ctx) return;
-  }
-  void ctx.resume().catch(() => undefined);
+  if (contextLooksDead(ctx)) rebuildContext();
+  void getAudioContext()?.resume().catch(() => undefined);
   if (wantPlaying && shouldPlay() && buffer) startSource();
 }
 
 let inBackground = false;
+let rebuildWhenActive = false;
 
 function onBackground(): void {
   if (inBackground) return;
   inBackground = true;
-  resumeOnVisible = isPlaying() || (loading && wantPlaying);
+  rebuildWhenActive = true;
+  resumeOnVisible = resumeOnVisible || isPlaying() || (loading && wantPlaying);
   pausePlayback();
   void getAudioContext()?.suspend().catch(() => undefined);
 }
 
-function onForeground(): void {
-  if (!inBackground || document.hidden) return;
+function resumeAfterBackground(): void {
   inBackground = false;
-  const resume = resumeOnVisible && shouldPlay();
-  resumeOnVisible = false;
-  if (resume) {
+  if (resumeOnVisible && shouldPlay()) {
     startPlayback();
   } else {
     void getAudioContext()?.resume().catch(() => undefined);
   }
+}
+
+/** Web visibility signals can arrive before iOS has reactivated the app's audio session. */
+function onWebForeground(): void {
+  if (!inBackground || document.hidden) return;
+  resumeAfterBackground();
+  if (!Capacitor.isNativePlatform()) {
+    rebuildWhenActive = false;
+    resumeOnVisible = false;
+  }
+}
+
+/** Native "app became active": the audio session is usable, so start from a fresh context. */
+function onAppActive(): void {
+  if (!rebuildWhenActive) return;
+  rebuildWhenActive = false;
+  rebuildContext();
+  resumeAfterBackground();
+  resumeOnVisible = false;
 }
 
 let lifecycleHooksInstalled = false;
@@ -204,11 +246,19 @@ function installLifecycleHooks(): void {
   }
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) onBackground();
-    else onForeground();
+    else onWebForeground();
   });
   window.addEventListener("pagehide", onBackground);
-  window.addEventListener("pageshow", onForeground);
-  window.addEventListener("focus", onForeground);
+  window.addEventListener("pageshow", onWebForeground);
+  window.addEventListener("focus", onWebForeground);
+
+  if (Capacitor.isNativePlatform()) {
+    void App.addListener("pause", onBackground);
+    // "resume" fires on willEnterForeground, before iOS reactivates audio; wait for active.
+    void App.addListener("appStateChange", ({ isActive }) => {
+      if (isActive) onAppActive();
+    });
+  }
 }
 
 /** Kept for scene wiring; playback no longer depends on a Phaser scene. */

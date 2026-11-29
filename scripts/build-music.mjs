@@ -76,6 +76,10 @@ function encodeTrack(input, output, measured) {
       input,
       "-af",
       filter,
+      // loudnorm resamples to 192 kHz internally; without this the AAC comes out at 96 kHz,
+      // which doubles the transient decode memory on device for no audible gain.
+      "-ar",
+      "48000",
       "-c:a",
       "aac",
       "-b:a",

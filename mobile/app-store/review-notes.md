@@ -4,7 +4,7 @@ Materials for App Store submissions. Paste into **App Store Connect → App Revi
 
 Replace `BUILD_NUMBER` when you upload a new build.
 
-**Current submit:** version **1.2.0**, build **7** (200 levels + Web Audio background music / launch fix for 4 GB iPhones).
+**Current submit:** version **1.2.0**, build **8** (200 levels + Web Audio background music / launch fix for 4 GB iPhones).
 
 ---
 
@@ -87,7 +87,7 @@ Music: bundled classical piano tracks are original recordings performed by the d
 Sign-in required: No.
 In-app purchases: None (free app).
 
-Version 1.2.0 (build 7).
+Version 1.2.0 (build 8).
 ```
 
 ---
