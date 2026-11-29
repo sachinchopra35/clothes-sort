@@ -44,7 +44,7 @@ npx cap open ios
 - [ ] Team = paid developer account (`3WCP3D9KXB`)
 - [ ] Bundle Identifier = `com.sachinchopra35.clothessort`
 - [x] `ITSAppUsesNonExemptEncryption` = NO in `ios/App/App/Info.plist`
-- [x] **Version** = `1.0.0`, **Build** = `1` in Xcode project (increment build on each re-upload)
+- [x] **Version** = `1.2.0`, **Build** = `6` in Xcode project (increment build on each re-upload)
 - [ ] Run on physical device; delete old sideload if bundle ID differed
 - [ ] **Product → Archive** → **Distribute App** → App Store Connect → Upload
 
@@ -72,14 +72,14 @@ npx cap open ios
 
 - [ ] **Data Not Collected** (local progress only; no tracking)
 
-### Version 1.0.0
+### Version 1.2.0
 
 | Field | Source |
 |-------|--------|
-| Screenshots | captured assets |
-| Promotional text, Description, Keywords | [listing.md](listing.md) |
+| Screenshots | optional refresh (200 levels + later themed levels) |
+| Promotional text, Description, Keywords | [listing.md](listing.md) (already 200 levels) |
 | Support URL | same hosted URL |
-| What's New | [listing.md](listing.md) |
+| What's New | [listing.md](listing.md) — **version 1.2.0** section |
 | Copyright | [listing.md](listing.md) |
 | Build | attach uploaded archive |
 | Review Notes | [review-notes.md](review-notes.md) |
@@ -98,7 +98,7 @@ npx cap open ios
 ## Phase 5 — Submit
 
 - [ ] **Add for Review**
-- [ ] Optional: `git tag v1.0.0 && git push origin v1.0.0`
+- [ ] Optional: `git tag v1.2.0 && git push origin v1.2.0`
 - [ ] On rejection: fix → bump **Build** → re-archive → resubmit
 
 ---

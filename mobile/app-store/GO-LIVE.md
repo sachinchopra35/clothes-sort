@@ -14,7 +14,7 @@ One-page order of operations. Details: [checklist.md](checklist.md), [release-st
 - [x] Music: original recordings in manifest; `npm run music:attribution:check` passes
 - [x] Support + privacy copy; `docs/index.html` for GitHub Pages
 - [x] `ITSAppUsesNonExemptEncryption` = NO in `ios/App/App/Info.plist`
-- [x] Xcode **MARKETING_VERSION** = `1.0.0`, **CURRENT_PROJECT_VERSION** = `1`
+- [x] Xcode **MARKETING_VERSION** = `1.2.0`, **CURRENT_PROJECT_VERSION** = `6`
 - [x] Store listing draft: [listing.md](listing.md)
 - [x] Review notes: [review-notes.md](review-notes.md) (paste into Connect; set build number)
 - [x] `npm run release:prep` — test, web build, music check, icon, `cap copy ios`
@@ -75,7 +75,7 @@ npx cap open ios
 In Xcode:
 
 1. **Signing:** Team `3WCP3D9KXB` (or your paid team), bundle `com.sachinchopra35.clothessort`, automatic signing.
-2. Confirm **Version** `1.0.0`, **Build** `1` (increment build on every re-upload: 2, 3, …).
+2. Confirm **Version** `1.2.0`, **Build** `6` (increment build on every re-upload).
 3. Run on your **physical iPhone** — full QA below.
 4. Destination: **Any iOS Device (arm64)** → **Product → Archive**.
 5. Organizer → **Distribute App** → **App Store Connect** → Upload.
@@ -90,7 +90,8 @@ No need to **Clean Build Folder** every time; use `release:prep` after web chang
 
 - [ ] Fresh install (delete old dev build if needed): level 1 tutorial.
 - [ ] Win level → confetti + complete panel → next level.
-- [ ] Level 11 undo + intro; level 21 “5 per shelf” popup.
+- [ ] Level 11 undo + intro; level 21 “5 per shelf” popup; level 121 “6 per shelf” popup.
+- [ ] iPhone 11–13 (or friend on TestFlight): cold launch reaches menu without white/brown flash loop.
 - [ ] Settings: sliders, mute, track ◀ ▶, **About the Music** links open.
 - [ ] Restart level: dark/light fade.
 - [ ] Level 200: **Game Complete!!** + confetti on win and on button.
@@ -100,20 +101,21 @@ No need to **Clean Build Folder** every time; use `release:prep` after web chang
 
 ---
 
-## 6. App Store Connect — version 1.0.0
+## 6. App Store Connect — version 1.2.0
 
-1. Attach uploaded **build** to version **1.0.0**.
-2. Screenshots + listing fields.
-3. **App Review Information:** contact from [review-notes.md](review-notes.md); paste **Notes** (update `BUILD_NUMBER`); **Sign-in required: No**.
-4. **Manually release this version** (recommended for first launch).
-5. **Add for Review → Submit**.
+1. **+ Version** → **1.2.0**; attach uploaded **build 6** (includes iPhone 11–13 launch fix).
+2. If **1.1.0** is still in review, you can **cancel** that submission or let it reject/expire, then submit **1.2.0** only.
+3. **What’s New** from [listing.md](listing.md) (section **1.2.0**). Description / keywords already say 200 levels — no change required unless you refresh screenshots.
+4. **App Review Information:** contact from [review-notes.md](review-notes.md); paste **Shorter notes** block (build **6**); **Sign-in required: No**.
+5. **Manually release this version** (recommended until a friend confirms on iPhone 13).
+6. **Add for Review → Submit**.
 
 ---
 
 ## 7. After approval
 
-1. **Release** in Connect.
-2. Optional: `git tag v1.0.0 && git push origin v1.0.0`
+1. **Release** in Connect (or wait for friend’s TestFlight/production check first).
+2. Optional: `git tag v1.2.0 && git push origin v1.2.0`
 
 ---
 

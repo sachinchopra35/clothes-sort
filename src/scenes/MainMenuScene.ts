@@ -8,6 +8,7 @@ import { WardrobeFrameOverlay } from "../objects/wardrobeFrame";
 import {
   applyMusicSettings,
   ensureMusicPlaying,
+  isMusicLocked,
   registerMusicScene,
   unlockMusicFromGesture,
 } from "../audio/musicManager";
@@ -119,7 +120,7 @@ export class MainMenuScene extends Phaser.Scene {
     }
 
     applyMusicSettings();
-    if (!this.sound.locked) {
+    if (!isMusicLocked()) {
       ensureMusicPlaying();
     }
 

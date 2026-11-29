@@ -85,9 +85,30 @@ puzzle,sort,match,wardrobe,clothes,offline,casual,brain,relaxing,cozy,organize,s
 
 ---
 
-## What's New (version 1.0.0)
+## What's New (version 1.2.0)
 
-Paste into **App Store Connect → version 1.0.0 → What’s New in This Version**.
+Paste into **App Store Connect → version 1.2.0 → What’s New in This Version**.
+
+```text
+• 100 new wardrobe puzzles — enjoy 200 levels in total
+• Fresh colours and themed levels: caps, scarves, stripes, swimwear, fish, penguins, and more
+• Fixed an issue where the app could fail to load on some older iPhones (e.g. iPhone 11–13)
+```
+
+---
+
+## What's New (version 1.1.0) — superseded
+
+Do not use for a new submission if you are shipping **1.2.0** instead. Kept for reference if 1.1.0 was already in review without the load fix.
+
+```text
+• 100 new wardrobe puzzles — enjoy 200 levels in total
+• Fresh colours and themed levels: caps, scarves, stripes, swimwear, fish, penguins, and more
+```
+
+---
+
+## What's New (version 1.0.0) — shipped
 
 ```text
 Welcome to Clothes Sort! Match and move clothes across cosy wardrobe shelves through 200 levels. Play offline with optional classical background music, sound controls, and progress saved on your device.

@@ -4,6 +4,8 @@ Materials for App Store submissions. Paste into **App Store Connect → App Revi
 
 Replace `BUILD_NUMBER` when you upload a new build.
 
+**Current submit:** version **1.2.0**, build **6** (200 levels + streamed background music / launch fix for 4 GB iPhones).
+
 ---
 
 ## Guideline 2.1 — full response (sent 23 Nov 2026, build 3)
@@ -73,7 +75,10 @@ How to test:
 4. Main menu: Settings → adjust music/sound sliders and switch tracks with ◀ ▶.
 5. Level 11+: undo button appears at the bottom (limited undo uses on later levels); a one-time undo intro may appear.
 6. Level 21: one-time popup explains shelves hold 5 items (not 4).
-7. Level 200: finishing shows “Game Complete!!” (confetti still plays on win); tapping it fires confetti again. There is no level 201.
+7. Level 121: one-time popup explains shelves hold 6 items.
+8. Level 200: finishing shows “Game Complete!!” (confetti still plays on win); tapping it fires confetti again. There is no level 201.
+
+Launch / memory (v1.2.0): background music streams from one track at a time instead of loading all tracks at startup, so the app should cold-launch reliably on iPhone 11–13. If you have access, please smoke-test a fresh install on iPhone 11 or 13; otherwise any iPhone is fine.
 
 Locked levels: only levels after the player’s current furthest unlock are locked. For review access to a locked level without playing through, tap the greyed level number or “Locked” on the level picker and enter the cheat code CLEANCLOTHES followed by the level number (example: CLEANCLOTHES25 unlocks level 25 and prior progress gates). This flow is intentional for support/testing; there is no in-app purchase.
 
@@ -82,7 +87,7 @@ Music: bundled classical piano tracks are original recordings performed by the d
 Sign-in required: No.
 In-app purchases: None (free app).
 
-Version 1.0.0 (build BUILD_NUMBER).
+Version 1.2.0 (build 6).
 ```
 
 ---

@@ -7,7 +7,6 @@ describe("music catalog", () => {
     for (const track of MUSIC_TRACKS) {
       expect(track.title.length).toBeGreaterThan(3);
       expect(track.assetPath).toMatch(/\.m4a$/);
-      expect(track.audioKey).toMatch(/^music-/);
     }
   });
 });

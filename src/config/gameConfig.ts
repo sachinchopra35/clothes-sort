@@ -24,5 +24,8 @@ export function createGameConfig(parent: string): Types.Core.GameConfig {
       antialias: true,
       pixelArt: false,
     },
+    audio: {
+      noAudio: true,
+    },
   };
 }

@@ -1,13 +1,6 @@
 import { getSettings, isSoundEnabled } from "../state/settings";
 import { effectiveSfxGain } from "./volumeBalance";
-
-let ctx: AudioContext | null = null;
-
-function audioContext(): AudioContext | null {
-  if (typeof AudioContext === "undefined") return null;
-  ctx ??= new AudioContext();
-  return ctx;
-}
+import { getAudioContext as audioContext } from "./audioContext";
 
 /**
  * Short wooden knock for UI taps (works in browser + Capacitor after user gesture).

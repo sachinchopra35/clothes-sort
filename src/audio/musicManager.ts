@@ -1,18 +1,23 @@
-import Phaser from "phaser";
+import type Phaser from "phaser";
 import { MUSIC_TRACKS } from "./musicCatalog";
 import { getSettings, setMusicTrackIndex } from "../state/settings";
 import { effectiveMusicPlaybackVolume } from "./volumeBalance";
+import { getAudioContext } from "./audioContext";
 
-type BgmSound = Phaser.Sound.BaseSound & {
-  setVolume?(volume: number): void;
-};
-
-let sceneRef: Phaser.Scene | null = null;
-let watchScene: Phaser.Scene | null = null;
-let current: BgmSound | null = null;
+/**
+ * Background music streams from a single <audio> element. Tracks must not be decoded up
+ * front: the full set decodes to ~800 MB of PCM, which gets the iOS web view killed on
+ * 4 GB devices (iPhone 11–13). iOS ignores HTMLMediaElement.volume, so the element is
+ * routed through a Web Audio gain node for the volume slider.
+ */
+let element: HTMLAudioElement | null = null;
+let gain: GainNode | null = null;
 let currentIndex = -1;
-let unlocked = false;
+let pausedByUs = false;
+let playBlocked = false;
+let gestureSeen = false;
 let advancing = false;
+let resumeOnVisible = false;
 const trackChangeListeners = new Set<() => void>();
 
 export function subscribeMusicTrackChange(listener: () => void): () => void {
@@ -26,18 +31,6 @@ function notifyMusicTrackChange(): void {
   }
 }
 
-function getPlaybackState(sound: BgmSound): { duration: number; seek: number } {
-  const s = sound as Phaser.Sound.WebAudioSound;
-  return { duration: s.duration ?? 0, seek: s.seek ?? 0 };
-}
-
-/** True when playback stopped at (or just before) the end — not merely paused. */
-function playbackReachedEnd(sound: BgmSound): boolean {
-  const { duration, seek } = getPlaybackState(sound);
-  if (duration <= 0.5) return false;
-  return seek >= duration - 0.35;
-}
-
 function effectiveMusicVolume(): number {
   return effectiveMusicPlaybackVolume(getSettings().musicVolume);
 }
@@ -46,15 +39,70 @@ function shouldPlay(): boolean {
   return effectiveMusicVolume() > 0.001;
 }
 
-function detachCurrent(): void {
-  current?.stop();
-  current?.destroy();
-  current = null;
-  currentIndex = -1;
+function audioElement(): HTMLAudioElement | null {
+  if (element) return element;
+  if (typeof Audio === "undefined") return null;
+
+  const el = new Audio();
+  el.preload = "auto";
+  el.setAttribute("playsinline", "");
+  el.addEventListener("ended", onTrackEnded);
+  element = el;
+
+  const ctx = getAudioContext();
+  if (ctx) {
+    try {
+      gain = ctx.createGain();
+      ctx.createMediaElementSource(el).connect(gain);
+      gain.connect(ctx.destination);
+    } catch {
+      gain = null;
+    }
+  }
+  installLifecycleHooks();
+  return el;
+}
+
+function applyVolume(): void {
+  const vol = effectiveMusicVolume();
+  if (gain) {
+    gain.gain.value = vol;
+  } else if (element) {
+    element.volume = vol;
+  }
+}
+
+function startPlayback(): void {
+  const el = element;
+  if (!el) return;
+  pausedByUs = false;
+  void getAudioContext()?.resume().catch(() => undefined);
+  el.play().then(
+    () => {
+      playBlocked = false;
+    },
+    () => {
+      playBlocked = true;
+    },
+  );
+}
+
+function pausePlayback(): void {
+  if (!element || element.paused) return;
+  pausedByUs = true;
+  element.pause();
+}
+
+function isPlaying(): boolean {
+  return element !== null && !element.paused && !element.ended;
+}
+
+function isPaused(): boolean {
+  return element !== null && element.paused && pausedByUs;
 }
 
 function onTrackEnded(): void {
-  if (advancing || !sceneRef || !shouldPlay()) return;
+  if (advancing || !shouldPlay() || MUSIC_TRACKS.length === 0) return;
   advancing = true;
   try {
     const next = (currentIndex + 1) % MUSIC_TRACKS.length;
@@ -64,70 +112,75 @@ function onTrackEnded(): void {
   }
 }
 
-function onMusicUpdate(): void {
-  if (!current || advancing || !shouldPlay()) return;
-  if (current.isPlaying || current.isPaused) return;
-  if (playbackReachedEnd(current)) onTrackEnded();
+function onFirstGesture(): void {
+  gestureSeen = true;
+  void getAudioContext()?.resume().catch(() => undefined);
+  if (playBlocked && shouldPlay() && currentIndex >= 0) {
+    startPlayback();
+  }
 }
 
-export function registerMusicScene(scene: Phaser.Scene): void {
-  sceneRef = scene;
-  if (watchScene !== scene) {
-    watchScene?.events.off(Phaser.Scenes.Events.UPDATE, onMusicUpdate);
-    watchScene = scene;
-    scene.events.on(Phaser.Scenes.Events.UPDATE, onMusicUpdate);
+function onVisibilityChange(): void {
+  if (document.hidden) {
+    resumeOnVisible = isPlaying();
+    pausePlayback();
+  } else if (resumeOnVisible && shouldPlay()) {
+    resumeOnVisible = false;
+    startPlayback();
   }
+}
+
+let lifecycleHooksInstalled = false;
+
+function installLifecycleHooks(): void {
+  if (lifecycleHooksInstalled || typeof document === "undefined") return;
+  lifecycleHooksInstalled = true;
+  for (const type of ["touchend", "pointerup", "click", "keydown"]) {
+    document.addEventListener(type, onFirstGesture, { capture: true });
+  }
+  document.addEventListener("visibilitychange", onVisibilityChange);
+}
+
+/** Kept for scene wiring; playback no longer depends on a Phaser scene. */
+export function registerMusicScene(_scene: Phaser.Scene): void {
+  audioElement();
 }
 
 export function unlockMusicFromGesture(): void {
-  if (unlocked) return;
-  unlocked = true;
-  const scene = sceneRef;
-  if (!scene || !scene.sound.locked) return;
-  scene.sound.unlock();
+  onFirstGesture();
+}
+
+/** True until the browser has allowed playback (iOS needs a user gesture first). */
+export function isMusicLocked(): boolean {
+  return playBlocked || (!gestureSeen && getAudioContext()?.state === "suspended");
 }
 
 export function applyMusicSettings(): void {
-  const vol = effectiveMusicVolume();
-  if (current?.setVolume) {
-    current.setVolume(vol);
-  }
+  applyVolume();
   if (!shouldPlay()) {
-    current?.pause();
+    pausePlayback();
     return;
   }
   const settings = getSettings();
-  if (current && currentIndex === settings.musicTrackIndex && current.isPaused) {
-    current.resume();
-    if (current.setVolume) current.setVolume(vol);
-    return;
-  }
-  if (!current || currentIndex !== settings.musicTrackIndex) {
+  if (currentIndex !== settings.musicTrackIndex) {
     playIndex(settings.musicTrackIndex, false);
     return;
   }
-  if (current.isPaused) {
-    current.resume();
+  if (isPaused()) {
+    startPlayback();
   }
 }
 
 function playIndex(index: number, persistIndex: boolean): void {
-  const scene = sceneRef;
-  if (!scene || MUSIC_TRACKS.length === 0) return;
-
   const track = MUSIC_TRACKS[index];
-  if (!track) return;
+  const el = audioElement();
+  if (!track || !el) return;
 
-  detachCurrent();
-
-  const sound = scene.sound.add(track.audioKey, {
-    volume: effectiveMusicVolume(),
-    loop: false,
-  }) as BgmSound;
-
-  sound.once(Phaser.Sound.Events.COMPLETE, onTrackEnded);
-  current = sound;
+  pausedByUs = false;
+  el.pause();
+  el.src = track.assetPath;
   currentIndex = index;
+  applyVolume();
 
   if (persistIndex) {
     setMusicTrackIndex(index);
@@ -135,24 +188,23 @@ function playIndex(index: number, persistIndex: boolean): void {
   }
 
   if (shouldPlay()) {
-    if (scene.sound.locked) return;
-    sound.play();
+    startPlayback();
   }
 }
 
 export function ensureMusicPlaying(): void {
   if (!shouldPlay()) return;
   const settings = getSettings();
-  if (!current || currentIndex !== settings.musicTrackIndex) {
+  if (currentIndex !== settings.musicTrackIndex) {
     playIndex(settings.musicTrackIndex, false);
     return;
   }
-  if (current.isPlaying || current.isPaused) return;
-  if (playbackReachedEnd(current)) {
+  if (isPlaying()) return;
+  if (element?.ended) {
     onTrackEnded();
     return;
   }
-  current.play();
+  startPlayback();
 }
 
 export function playNextTrack(): void {
@@ -185,24 +237,22 @@ export function getMusicPlaybackSnapshot(): {
   betweenTracks: boolean;
   trackLoaded: boolean;
 } {
-  const scene = sceneRef;
   return {
     shouldPlay: shouldPlay(),
-    isPlaying: current?.isPlaying ?? false,
-    isPaused: current?.isPaused ?? false,
-    audioLocked: scene?.sound.locked ?? false,
-    trackLoaded: current !== null,
-    betweenTracks: Boolean(
-      advancing ||
-        (current &&
-          shouldPlay() &&
-          !current.isPlaying &&
-          !current.isPaused &&
-          playbackReachedEnd(current)),
-    ),
+    isPlaying: isPlaying(),
+    isPaused: isPaused(),
+    audioLocked: isMusicLocked(),
+    trackLoaded: currentIndex >= 0,
+    betweenTracks: advancing || Boolean(element?.ended),
   };
 }
 
 export function stopMusic(): void {
-  detachCurrent();
+  if (element) {
+    pausedByUs = false;
+    element.pause();
+    element.removeAttribute("src");
+    element.load();
+  }
+  currentIndex = -1;
 }

@@ -10,7 +10,7 @@ A walkthrough for the first iOS release, tailored to this repo. The longer refer
 | App name | Clothes Sort |
 | Bundle ID | `com.sachinchopra35.clothessort` (in `capacitor.config.ts` and Xcode — they match) |
 | Apple team | `3WCP3D9KXB` already set in Xcode |
-| Version / build | `1.0.0` / `1` in Xcode (`MARKETING_VERSION` / `CURRENT_PROJECT_VERSION`) |
+| Version / build | `1.2.0` / `6` in Xcode (`MARKETING_VERSION` / `CURRENT_PROJECT_VERSION`) |
 | GitHub repo | `sachinchopra35/clothes-sort` |
 | Likely privacy/support URL | `https://sachinchopra35.github.io/clothes-sort/` |
 | Data collected | None. No accounts, no analytics, no ads, no network calls. Progress and settings stay on the device (`localStorage`). |
@@ -73,20 +73,20 @@ npx cap open ios
 
 In Xcode:
 
-1. Target **App → General**: Version `1.0.0`, Build `1`.
+1. Target **App → General**: Version `1.2.0`, Build `6` (bump build on each re-upload).
 2. **Signing & Capabilities**: your paid team, bundle ID as above, *Automatically manage signing* on.
 3. Run once on your phone from Xcode and do a full QA pass (step 7).
 4. Choose **Any iOS Device (arm64)** as the destination → **Product → Archive**.
 5. In the Organizer: **Distribute App → App Store Connect → Upload**.
 6. The build appears in App Store Connect → TestFlight after 10–30 minutes of processing.
 
-Every re-upload needs a **higher Build number** (2, 3, …). The Version stays `1.0.0` until release.
+Every re-upload needs a **higher Build number**. Marketing version is **1.2.0** for this update.
 
 ## Step 7 — QA on a real phone (via TestFlight ideally)
 
 - Fresh install (delete the old dev build first): level 1 tutorial appears and works.
 - Play through several levels; win confetti + chord; next level.
-- Undo appears at level 11 with the intro popup; level 21 explains 5 items per shelf.
+- Undo appears at level 11 with the intro popup; level 21 explains 5 items per shelf; level 121 explains 6 per shelf.
 - Level 200: “Game Complete!!” button; confetti on win and on that button.
 - Settings: both sliders, mute buttons, track ◀ ▶, a track ends and the next one starts.
 - Kill and reopen the app: progress, volumes and track are remembered.
@@ -141,9 +141,8 @@ again, attach the new build, resubmit. Common first-app rejections to pre-empt:
 ## Step 10 — After approval
 
 1. Press **Release** (if you chose manual).
-2. `git tag v1.0.0 && git push origin v1.0.0`.
-3. For the next update (e.g. more music): bump Version to `1.0.1`, Build back to any number higher than before,
-   add a "What's New" section to `listing.md`, repeat steps 6–9 (no new app setup needed).
+2. `git tag v1.2.0 && git push origin v1.2.0`.
+3. For the next update: bump `MARKETING_VERSION`, increment **Build**, add **What's New** in `listing.md`, repeat archive + submit.
 
 ---
 
