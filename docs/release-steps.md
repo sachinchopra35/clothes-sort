@@ -10,7 +10,7 @@ A walkthrough for the first iOS release, tailored to this repo. The longer refer
 | App name | Clothes Sort |
 | Bundle ID | `com.sachinchopra35.clothessort` (in `capacitor.config.ts` and Xcode — they match) |
 | Apple team | `3WCP3D9KXB` already set in Xcode |
-| Version / build | `1.2.0` / `6` in Xcode (`MARKETING_VERSION` / `CURRENT_PROJECT_VERSION`) |
+| Version / build | `1.2.0` / `7` in Xcode (`MARKETING_VERSION` / `CURRENT_PROJECT_VERSION`) |
 | GitHub repo | `sachinchopra35/clothes-sort` |
 | Likely privacy/support URL | `https://sachinchopra35.github.io/clothes-sort/` |
 | Data collected | None. No accounts, no analytics, no ads, no network calls. Progress and settings stay on the device (`localStorage`). |
@@ -73,7 +73,7 @@ npx cap open ios
 
 In Xcode:
 
-1. Target **App → General**: Version `1.2.0`, Build `6` (bump build on each re-upload).
+1. Target **App → General**: Version `1.2.0`, Build `7` (bump build on each re-upload).
 2. **Signing & Capabilities**: your paid team, bundle ID as above, *Automatically manage signing* on.
 3. Run once on your phone from Xcode and do a full QA pass (step 7).
 4. Choose **Any iOS Device (arm64)** as the destination → **Product → Archive**.

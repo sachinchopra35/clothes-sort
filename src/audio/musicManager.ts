@@ -5,17 +5,22 @@ import { effectiveMusicPlaybackVolume } from "./volumeBalance";
 import { getAudioContext } from "./audioContext";
 
 /**
- * Background music streams from a single <audio> element. Tracks must not be decoded up
- * front: the full set decodes to ~800 MB of PCM, which gets the iOS web view killed on
- * 4 GB devices (iPhone 11–13). iOS ignores HTMLMediaElement.volume, so the element is
- * routed through a Web Audio gain node for the volume slider.
+ * Background music plays through Web Audio, decoding only the current track.
+ * - Decoding every track up front is ~800 MB of PCM and gets the iOS web view killed on
+ *   4 GB devices (iPhone 11–13).
+ * - An <audio> element would avoid decoding, but iOS then shows the game as a media
+ *   player on the lock screen / Control Centre.
  */
-let element: HTMLAudioElement | null = null;
 let gain: GainNode | null = null;
+let buffer: AudioBuffer | null = null;
+let source: AudioBufferSourceNode | null = null;
 let currentIndex = -1;
+let loadToken = 0;
+let loading = false;
+let wantPlaying = false;
 let pausedByUs = false;
-let playBlocked = false;
-let gestureSeen = false;
+let offsetSec = 0;
+let startedAtSec = 0;
 let advancing = false;
 let resumeOnVisible = false;
 const trackChangeListeners = new Set<() => void>();
@@ -39,66 +44,99 @@ function shouldPlay(): boolean {
   return effectiveMusicVolume() > 0.001;
 }
 
-function audioElement(): HTMLAudioElement | null {
-  if (element) return element;
-  if (typeof Audio === "undefined") return null;
-
-  const el = new Audio();
-  el.preload = "auto";
-  el.setAttribute("playsinline", "");
-  el.addEventListener("ended", onTrackEnded);
-  element = el;
-
+function output(): GainNode | null {
+  if (gain) return gain;
   const ctx = getAudioContext();
-  if (ctx) {
-    try {
-      gain = ctx.createGain();
-      ctx.createMediaElementSource(el).connect(gain);
-      gain.connect(ctx.destination);
-    } catch {
-      gain = null;
-    }
-  }
+  if (!ctx) return null;
+  gain = ctx.createGain();
+  gain.gain.value = effectiveMusicVolume();
+  gain.connect(ctx.destination);
   installLifecycleHooks();
-  return el;
+  return gain;
 }
 
 function applyVolume(): void {
-  const vol = effectiveMusicVolume();
-  if (gain) {
-    gain.gain.value = vol;
-  } else if (element) {
-    element.volume = vol;
+  if (gain) gain.gain.value = effectiveMusicVolume();
+}
+
+function stopSource(): void {
+  if (!source) return;
+  source.onended = null;
+  try {
+    source.stop();
+  } catch {
+    // already stopped
   }
+  source.disconnect();
+  source = null;
+}
+
+function startSource(): void {
+  const ctx = getAudioContext();
+  const out = output();
+  if (!ctx || !out || !buffer || source) return;
+  if (offsetSec >= buffer.duration) offsetSec = 0;
+
+  const node = ctx.createBufferSource();
+  node.buffer = buffer;
+  node.connect(out);
+  node.onended = () => {
+    if (source !== node) return;
+    source = null;
+    offsetSec = 0;
+    onTrackEnded();
+  };
+  node.start(0, offsetSec);
+  startedAtSec = ctx.currentTime - offsetSec;
+  source = node;
 }
 
 function startPlayback(): void {
-  const el = element;
-  if (!el) return;
   pausedByUs = false;
+  wantPlaying = true;
   void getAudioContext()?.resume().catch(() => undefined);
-  el.play().then(
-    () => {
-      playBlocked = false;
-    },
-    () => {
-      playBlocked = true;
-    },
-  );
+  if (buffer) startSource();
 }
 
 function pausePlayback(): void {
-  if (!element || element.paused) return;
+  wantPlaying = false;
+  if (!source) return;
+  const ctx = getAudioContext();
+  if (ctx && buffer) {
+    offsetSec = Math.min(buffer.duration, Math.max(0, ctx.currentTime - startedAtSec));
+  }
+  stopSource();
   pausedByUs = true;
-  element.pause();
 }
 
 function isPlaying(): boolean {
-  return element !== null && !element.paused && !element.ended;
+  return source !== null;
 }
 
 function isPaused(): boolean {
-  return element !== null && element.paused && pausedByUs;
+  return source === null && pausedByUs;
+}
+
+async function loadTrack(index: number): Promise<void> {
+  const ctx = getAudioContext();
+  const track = MUSIC_TRACKS[index];
+  if (!ctx || !track) return;
+
+  const token = ++loadToken;
+  loading = true;
+  try {
+    const response = await fetch(track.assetPath);
+    const data = await response.arrayBuffer();
+    if (token !== loadToken) return;
+    const decoded = await ctx.decodeAudioData(data);
+    if (token !== loadToken) return;
+    buffer = decoded;
+    if (wantPlaying && shouldPlay()) startSource();
+  } catch {
+    // leave silent; the next track change retries
+  } finally {
+    if (token === loadToken) loading = false;
+  }
 }
 
 function onTrackEnded(): void {
@@ -112,17 +150,13 @@ function onTrackEnded(): void {
   }
 }
 
-function onFirstGesture(): void {
-  gestureSeen = true;
+function onGesture(): void {
   void getAudioContext()?.resume().catch(() => undefined);
-  if (playBlocked && shouldPlay() && currentIndex >= 0) {
-    startPlayback();
-  }
 }
 
 function onVisibilityChange(): void {
   if (document.hidden) {
-    resumeOnVisible = isPlaying();
+    resumeOnVisible = isPlaying() || (loading && wantPlaying);
     pausePlayback();
   } else if (resumeOnVisible && shouldPlay()) {
     resumeOnVisible = false;
@@ -136,23 +170,24 @@ function installLifecycleHooks(): void {
   if (lifecycleHooksInstalled || typeof document === "undefined") return;
   lifecycleHooksInstalled = true;
   for (const type of ["touchend", "pointerup", "click", "keydown"]) {
-    document.addEventListener(type, onFirstGesture, { capture: true });
+    document.addEventListener(type, onGesture, { capture: true });
   }
   document.addEventListener("visibilitychange", onVisibilityChange);
 }
 
 /** Kept for scene wiring; playback no longer depends on a Phaser scene. */
 export function registerMusicScene(_scene: Phaser.Scene): void {
-  audioElement();
+  output();
 }
 
 export function unlockMusicFromGesture(): void {
-  onFirstGesture();
+  onGesture();
 }
 
 /** True until the browser has allowed playback (iOS needs a user gesture first). */
 export function isMusicLocked(): boolean {
-  return playBlocked || (!gestureSeen && getAudioContext()?.state === "suspended");
+  const state = getAudioContext()?.state;
+  return state !== undefined && state !== "running";
 }
 
 export function applyMusicSettings(): void {
@@ -172,14 +207,14 @@ export function applyMusicSettings(): void {
 }
 
 function playIndex(index: number, persistIndex: boolean): void {
-  const track = MUSIC_TRACKS[index];
-  const el = audioElement();
-  if (!track || !el) return;
+  if (!MUSIC_TRACKS[index] || !output()) return;
 
+  stopSource();
+  buffer = null;
+  offsetSec = 0;
   pausedByUs = false;
-  el.pause();
-  el.src = track.assetPath;
   currentIndex = index;
+  wantPlaying = shouldPlay();
   applyVolume();
 
   if (persistIndex) {
@@ -187,9 +222,10 @@ function playIndex(index: number, persistIndex: boolean): void {
     notifyMusicTrackChange();
   }
 
-  if (shouldPlay()) {
-    startPlayback();
+  if (wantPlaying) {
+    void getAudioContext()?.resume().catch(() => undefined);
   }
+  void loadTrack(index);
 }
 
 export function ensureMusicPlaying(): void {
@@ -200,10 +236,6 @@ export function ensureMusicPlaying(): void {
     return;
   }
   if (isPlaying()) return;
-  if (element?.ended) {
-    onTrackEnded();
-    return;
-  }
   startPlayback();
 }
 
@@ -242,17 +274,18 @@ export function getMusicPlaybackSnapshot(): {
     isPlaying: isPlaying(),
     isPaused: isPaused(),
     audioLocked: isMusicLocked(),
-    trackLoaded: currentIndex >= 0,
-    betweenTracks: advancing || Boolean(element?.ended),
+    trackLoaded: buffer !== null,
+    betweenTracks: advancing || loading,
   };
 }
 
 export function stopMusic(): void {
-  if (element) {
-    pausedByUs = false;
-    element.pause();
-    element.removeAttribute("src");
-    element.load();
-  }
+  loadToken++;
+  loading = false;
+  wantPlaying = false;
+  pausedByUs = false;
+  stopSource();
+  buffer = null;
+  offsetSec = 0;
   currentIndex = -1;
 }
