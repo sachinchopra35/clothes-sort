@@ -6,3 +6,18 @@ export function getAudioContext(): AudioContext | null {
   ctx ??= new AudioContext();
   return ctx;
 }
+
+/**
+ * iOS can leave a context "interrupted" after the app returns from the background, and
+ * resume() never brings it back. Call from inside a user gesture so the new one may start.
+ */
+export function replaceAudioContext(): AudioContext | null {
+  const old = ctx;
+  ctx = null;
+  void old?.close().catch(() => undefined);
+  return getAudioContext();
+}
+
+export function isAudioContextStuck(context: AudioContext): boolean {
+  return (context.state as string) === "interrupted" || context.state === "closed";
+}

@@ -2,7 +2,7 @@ import type Phaser from "phaser";
 import { MUSIC_TRACKS } from "./musicCatalog";
 import { getSettings, setMusicTrackIndex } from "../state/settings";
 import { effectiveMusicPlaybackVolume } from "./volumeBalance";
-import { getAudioContext } from "./audioContext";
+import { getAudioContext, isAudioContextStuck, replaceAudioContext } from "./audioContext";
 
 /**
  * Background music plays through Web Audio, decoding only the current track.
@@ -45,14 +45,25 @@ function shouldPlay(): boolean {
 }
 
 function output(): GainNode | null {
-  if (gain) return gain;
   const ctx = getAudioContext();
   if (!ctx) return null;
+  if (gain && gain.context === ctx) return gain;
+
+  if (source && gain && buffer) {
+    offsetSec = Math.min(buffer.duration, Math.max(0, gain.context.currentTime - startedAtSec));
+  }
+  stopSource();
   gain = ctx.createGain();
   gain.gain.value = effectiveMusicVolume();
   gain.connect(ctx.destination);
+  ctx.addEventListener("statechange", () => onContextStateChange(ctx));
   installLifecycleHooks();
   return gain;
+}
+
+function onContextStateChange(ctx: AudioContext): void {
+  if (ctx !== getAudioContext() || ctx.state !== "running") return;
+  if (wantPlaying && shouldPlay() && buffer && !source) startSource();
 }
 
 function applyVolume(): void {
@@ -72,8 +83,8 @@ function stopSource(): void {
 }
 
 function startSource(): void {
-  const ctx = getAudioContext();
   const out = output();
+  const ctx = getAudioContext();
   if (!ctx || !out || !buffer || source) return;
   if (offsetSec >= buffer.duration) offsetSec = 0;
 
@@ -151,16 +162,35 @@ function onTrackEnded(): void {
 }
 
 function onGesture(): void {
-  void getAudioContext()?.resume().catch(() => undefined);
+  let ctx = getAudioContext();
+  if (!ctx) return;
+  if (isAudioContextStuck(ctx)) {
+    ctx = replaceAudioContext();
+    if (!ctx) return;
+  }
+  void ctx.resume().catch(() => undefined);
+  if (wantPlaying && shouldPlay() && buffer) startSource();
 }
 
-function onVisibilityChange(): void {
-  if (document.hidden) {
-    resumeOnVisible = isPlaying() || (loading && wantPlaying);
-    pausePlayback();
-  } else if (resumeOnVisible && shouldPlay()) {
-    resumeOnVisible = false;
+let inBackground = false;
+
+function onBackground(): void {
+  if (inBackground) return;
+  inBackground = true;
+  resumeOnVisible = isPlaying() || (loading && wantPlaying);
+  pausePlayback();
+  void getAudioContext()?.suspend().catch(() => undefined);
+}
+
+function onForeground(): void {
+  if (!inBackground || document.hidden) return;
+  inBackground = false;
+  const resume = resumeOnVisible && shouldPlay();
+  resumeOnVisible = false;
+  if (resume) {
     startPlayback();
+  } else {
+    void getAudioContext()?.resume().catch(() => undefined);
   }
 }
 
@@ -172,7 +202,13 @@ function installLifecycleHooks(): void {
   for (const type of ["touchend", "pointerup", "click", "keydown"]) {
     document.addEventListener(type, onGesture, { capture: true });
   }
-  document.addEventListener("visibilitychange", onVisibilityChange);
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) onBackground();
+    else onForeground();
+  });
+  window.addEventListener("pagehide", onBackground);
+  window.addEventListener("pageshow", onForeground);
+  window.addEventListener("focus", onForeground);
 }
 
 /** Kept for scene wiring; playback no longer depends on a Phaser scene. */
