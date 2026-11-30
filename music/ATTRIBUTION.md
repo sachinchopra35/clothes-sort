@@ -32,6 +32,9 @@ Compositions may be public domain; the **recording licence** on each Musopen pag
 | Mendelssohn — The Shepherd's Complaint | — | Original performance (app developer) | Performed and recorded by Sachin Chopra |
 | Bach — French Suite No. 5, Sarabande | — | Original performance (app developer) | Performed and recorded by Sachin Chopra |
 | Bach — French Suite No. 1, Sarabande | — | Original performance (app developer) | Performed and recorded by Sachin Chopra |
+| Scriabin — Prelude in G-flat major | — | Original performance (app developer) | Performed and recorded by Sachin Chopra |
+| Scriabin — Prelude in E-flat minor | — | Original performance (app developer) | Performed and recorded by Sachin Chopra |
+| Scriabin — Prelude in D-flat major | — | Original performance (app developer) | Performed and recorded by Sachin Chopra |
 
 ### `recordingLicense` values (in manifest)
 
@@ -61,4 +64,7 @@ Background piano music: original performances recorded for this app.
 - **Mendelssohn — The Shepherd's Complaint** — Performed and recorded by Sachin Chopra
 - **Bach — French Suite No. 5, Sarabande** — Performed and recorded by Sachin Chopra
 - **Bach — French Suite No. 1, Sarabande** — Performed and recorded by Sachin Chopra
+- **Scriabin — Prelude in G-flat major** — Performed and recorded by Sachin Chopra
+- **Scriabin — Prelude in E-flat minor** — Performed and recorded by Sachin Chopra
+- **Scriabin — Prelude in D-flat major** — Performed and recorded by Sachin Chopra
 ```

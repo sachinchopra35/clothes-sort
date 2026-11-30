@@ -30,7 +30,7 @@
     },
     {
       "id": "chopin-prelude-em",
-      "source": "Sachin Chopin Em.wav",
+      "source": "Chopin Em 3.wav",
       "title": "Chopin — Prelude in E minor",
       "recordingLicense": "original",
       "attribution": "Performed and recorded by Sachin Chopra"
@@ -44,7 +44,7 @@
     },
     {
       "id": "mendelssohn-shepherds-complaint",
-      "source": "Sachin Mendelssohn Shepherd.wav",
+      "source": "Mendelssohn Shepherd 3.wav",
       "title": "Mendelssohn — The Shepherd's Complaint",
       "recordingLicense": "original",
       "attribution": "Performed and recorded by Sachin Chopra"
@@ -58,8 +58,29 @@
     },
     {
       "id": "bach-french-suite-1-sarabande",
-      "source": "Sachin Bach 1 Sarabande.wav",
+      "source": "Bach 1 Sarabande 3.wav",
       "title": "Bach — French Suite No. 1, Sarabande",
+      "recordingLicense": "original",
+      "attribution": "Performed and recorded by Sachin Chopra"
+    },
+    {
+      "id": "scriabin-prelude-gb",
+      "source": "Scriabin Gb.wav",
+      "title": "Scriabin — Prelude in G-flat major",
+      "recordingLicense": "original",
+      "attribution": "Performed and recorded by Sachin Chopra"
+    },
+    {
+      "id": "scriabin-prelude-ebm",
+      "source": "Scriabin Ebm.wav",
+      "title": "Scriabin — Prelude in E-flat minor",
+      "recordingLicense": "original",
+      "attribution": "Performed and recorded by Sachin Chopra"
+    },
+    {
+      "id": "scriabin-prelude-db",
+      "source": "Scriabin Db.wav",
+      "title": "Scriabin — Prelude in D-flat major",
       "recordingLicense": "original",
       "attribution": "Performed and recorded by Sachin Chopra"
     }

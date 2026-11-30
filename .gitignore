@@ -9,11 +9,5 @@ dist/
 docs/*.mp4
 
 # Master recordings — keep locally; ship built .m4a only (see music/README.md).
-music/source/*.wav
-music/source/*.WAV
-music/source/*.aiff
-music/source/*.AIFF
-music/source/*.aif
-music/source/*.AIF
-music/source/*.mp3
-music/source/*.MP3
+music/source/*
+!music/source/.gitkeep

@@ -49,6 +49,9 @@ Background piano music: original performances recorded for this app.
 - **Mendelssohn — Shepherd's Complaint** — Performed and recorded by Sachin Chopra
 - **Bach — French Suite No. 5, Sarabande** — Performed and recorded by Sachin Chopra
 - **Bach — French Suite No. 1, Sarabande** — Performed and recorded by Sachin Chopra
+- **Scriabin — Prelude in G-flat major** — Performed and recorded by Sachin Chopra
+- **Scriabin — Prelude in E-flat minor** — Performed and recorded by Sachin Chopra
+- **Scriabin — Prelude in D-flat major** — Performed and recorded by Sachin Chopra
 
 ## Contact
 
