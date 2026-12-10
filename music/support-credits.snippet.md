@@ -14,3 +14,5 @@ Background piano music: original performances recorded for this app.
 - **Scriabin — Prelude in G-flat major** — Performed and recorded by Sachin Chopra
 - **Scriabin — Prelude in E-flat minor** — Performed and recorded by Sachin Chopra
 - **Scriabin — Prelude in D-flat major** — Performed and recorded by Sachin Chopra
+- **Scarlatti — Sonata in A major** — Performed and recorded by Sachin Chopra
+- **Couperin — Les Barricades Mystérieuses** — Performed and recorded by Sachin Chopra

@@ -2,7 +2,7 @@
 
 1. Drop source **WAV** or **MP3** files in `music/source/` (see `source` filenames in `manifest.json`).
 2. Add an entry to `music/manifest.json` (`id`, `source`, friendly `title`, plus attribution fields below).
-3. Run `npm run build:music` (requires **ffmpeg**).
+3. Run `npm run build:music` (requires **ffmpeg**). Only new or changed WAVs are encoded; use `npm run build:music -- --force` to re-encode everything (e.g. after changing loudness settings).
 
 The script loudness-normalises to about **−16 LUFS**, strips cover art video streams, and writes AAC **`.m4a`** files to `public/assets/music/<id>.m4a` for in-app playback.
 

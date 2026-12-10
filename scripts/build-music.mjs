@@ -5,6 +5,7 @@
  * Writes public/assets/music/<id>.m4a
  *
  * Requires ffmpeg on PATH. Run: npm run build:music
+ * Skips tracks whose .m4a is newer than the source WAV. Use --force to re-encode all.
  */
 import { execFileSync, spawnSync } from "node:child_process";
 import {
@@ -14,6 +15,7 @@ import {
   readFileSync,
   readdirSync,
   renameSync,
+  statSync,
   unlinkSync,
 } from "node:fs";
 import { dirname, join } from "node:path";
@@ -24,6 +26,8 @@ const manifestPath = join(root, "music/manifest.json");
 const sourceDir = join(root, "music/source");
 const outDir = join(root, "public/assets/music");
 const legacyMp3Dir = outDir;
+
+const force = process.argv.includes("--force");
 
 const TARGET_LUFS = -16;
 const TRUE_PEAK = -1.5;
@@ -125,6 +129,9 @@ if (existsSync(legacyMp3Dir)) {
   }
 }
 
+let encoded = 0;
+let skipped = 0;
+
 for (const track of manifest.tracks) {
   const input = join(sourceDir, track.source);
   if (!existsSync(input)) {
@@ -132,10 +139,23 @@ for (const track of manifest.tracks) {
     process.exit(1);
   }
   const output = join(outDir, `${track.id}.m4a`);
+  if (
+    !force &&
+    existsSync(output) &&
+    statSync(output).mtimeMs >= statSync(input).mtimeMs
+  ) {
+    console.log(`Up to date: ${track.title}`);
+    skipped++;
+    continue;
+  }
   console.log(`\n=== ${track.title} ===`);
   const measured = measureLoudnorm(input);
   encodeTrack(input, output, measured);
   console.log(`Wrote ${output}`);
+  encoded++;
 }
 
-console.log(`\nDone. ${manifest.tracks.length} track(s) in ${outDir}`);
+console.log(
+  `\nDone. ${manifest.tracks.length} track(s) in ${outDir}` +
+    (skipped > 0 ? ` (${encoded} encoded, ${skipped} up to date)` : ""),
+);

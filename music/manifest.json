@@ -83,6 +83,20 @@
       "title": "Scriabin — Prelude in D-flat major",
       "recordingLicense": "original",
       "attribution": "Performed and recorded by Sachin Chopra"
+    },
+    {
+      "id": "scarlatti-sonata-a-major",
+      "source": "Scarlatti A maj.wav",
+      "title": "Scarlatti — Sonata in A major",
+      "recordingLicense": "original",
+      "attribution": "Performed and recorded by Sachin Chopra"
+    },
+    {
+      "id": "couperin-les-barricades-mysterieuses",
+      "source": "Couperin Barricades 2.wav",
+      "title": "Couperin — Les Barricades Mystérieuses",
+      "recordingLicense": "original",
+      "attribution": "Performed and recorded by Sachin Chopra"
     }
   ]
 }

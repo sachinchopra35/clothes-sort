@@ -1280,6 +1280,10 @@ const SPECS_101_120: LevelSpec[] = [
 ];
 
 /**
+ * Specs 121–200 are historical: those levels are now retuned with `npm run levels:tune`,
+ * which takes each level's clothes from generatedLevels.ts (these type lists predate the
+ * 161–180 recolours). Don't regenerate 121–200 from here.
+ *
  * Levels 121–140: coloured caps, scarves, fish and striped tees plus new Fluent items.
  * 121 is all caps (5 per shelf); from 122 every shelf holds 6, which is what lets the
  * scores climb past the ~60 ceiling of 8 types × 5. Breathers at 128 and 134.

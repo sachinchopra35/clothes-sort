@@ -35,6 +35,8 @@ Compositions may be public domain; the **recording licence** on each Musopen pag
 | Scriabin — Prelude in G-flat major | — | Original performance (app developer) | Performed and recorded by Sachin Chopra |
 | Scriabin — Prelude in E-flat minor | — | Original performance (app developer) | Performed and recorded by Sachin Chopra |
 | Scriabin — Prelude in D-flat major | — | Original performance (app developer) | Performed and recorded by Sachin Chopra |
+| Scarlatti — Sonata in A major | — | Original performance (app developer) | Performed and recorded by Sachin Chopra |
+| Couperin — Les Barricades Mystérieuses | — | Original performance (app developer) | Performed and recorded by Sachin Chopra |
 
 ### `recordingLicense` values (in manifest)
 
@@ -67,4 +69,6 @@ Background piano music: original performances recorded for this app.
 - **Scriabin — Prelude in G-flat major** — Performed and recorded by Sachin Chopra
 - **Scriabin — Prelude in E-flat minor** — Performed and recorded by Sachin Chopra
 - **Scriabin — Prelude in D-flat major** — Performed and recorded by Sachin Chopra
+- **Scarlatti — Sonata in A major** — Performed and recorded by Sachin Chopra
+- **Couperin — Les Barricades Mystérieuses** — Performed and recorded by Sachin Chopra
 ```

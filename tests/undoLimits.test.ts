@@ -13,5 +13,11 @@ describe("undoAllowanceForLevel", () => {
     expect(undoAllowanceForLevel(40)).toBe(2);
     expect(undoAllowanceForLevel(41)).toBe(2);
     expect(undoAllowanceForLevel(99)).toBe(2);
+    expect(undoAllowanceForLevel(120)).toBe(2);
+  });
+
+  it("gives three undos on the 6-per-shelf levels from 121", () => {
+    expect(undoAllowanceForLevel(121)).toBe(3);
+    expect(undoAllowanceForLevel(200)).toBe(3);
   });
 });
